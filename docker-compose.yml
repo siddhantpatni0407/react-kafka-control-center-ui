@@ -1,0 +1,21 @@
+# Start:  docker compose up --build -d
+# Open:   http://localhost:4173
+# Stop:   docker compose down
+#
+# The browser calls the backend directly, so PRODUCER_URL and CONSUMER_URL must be addresses the
+# BROWSER can reach (the published host ports), not Docker service names.
+# The origin of this UI (http://localhost:4173) is already allowed by the backend CORS default.
+name: react-kafka-control-center-ui
+services:
+  kafka-control-center-ui:
+    build:
+      context: .
+    image: kafka-demo/react-kafka-control-center-ui:1.0.0
+    container_name: kafka-control-center-ui
+    ports:
+      - "${UI_PORT:-4173}:80"
+    environment:
+      PRODUCER_URL: ${PRODUCER_URL:-http://localhost:8081}
+      CONSUMER_URL: ${CONSUMER_URL:-http://localhost:8082}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-kafka-admin}
+    restart: unless-stopped
